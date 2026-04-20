@@ -8,9 +8,12 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         :root { --primary: #1e3a5f; --secondary: #2c5282; --accent: #3182ce; --success: #38a169; --warning: #d69e2e; --danger: #e53e3e; --bg: #f7fafc; --card: #ffffff; --text: #2d3748; --border: #e2e8f0; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
-        .header { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 1rem; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        body.landscape-mode { position: fixed; width: 100vh; height: 100vw; transform: rotate(90deg); transform-origin: left top; top: 0; left: 100vw; overflow: auto; }
+        .header { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 1rem; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
         .header h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.5px; }
         .header .subtitle { font-size: 0.75rem; opacity: 0.9; margin-top: 0.25rem; }
+        .landscape-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer; display: none; }
+        @media (max-width: 767px) { .landscape-btn { display: block; } }
         .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 0.5rem 0; z-index: 1000; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
         .tab-item { flex: 1; text-align: center; padding: 0.5rem; cursor: pointer; transition: all 0.3s; border: none; background: none; color: #718096; font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; }
         .tab-item.active { color: var(--accent); }
@@ -31,6 +34,7 @@
         .btn-danger { background: var(--danger); color: white; }
         .btn-secondary { background: #edf2f7; color: var(--text); border: 1px solid var(--border); }
         .btn-info { background: #bee3f8; color: #2c5282; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; }
         .btn:active { transform: scale(0.96); opacity: 0.9; }
         .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
         @media (min-width: 768px) { .btn { width: auto; } .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; } }
@@ -44,7 +48,9 @@
         .section-tab.active { background: var(--accent); color: white; }
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
         @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
-        .stat-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 1rem; border-radius: 10px; text-align: center; }
+        .stat-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 1rem; border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.3s; position: relative; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+        .stat-card .click-hint { position: absolute; top: 4px; right: 8px; font-size: 0.65rem; opacity: 0.7; }
         .stat-value { font-size: 1.3rem; font-weight: 700; margin: 0.25rem 0; }
         .stat-label { font-size: 0.75rem; opacity: 0.9; }
         .alert { padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; }
@@ -67,7 +73,7 @@
         .checkbox-item input { cursor: pointer; }
         .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1rem; }
         .modal-overlay.active { display: flex; }
-        .modal-content { background: white; border-radius: 12px; padding: 1.5rem; width: 100%; max-width: 500px; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .modal-content { background: white; border-radius: 12px; padding: 1.5rem; width: 100%; max-width: 900px; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); }
         .modal-title { font-size: 1.1rem; font-weight: 600; color: var(--primary); }
         .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #718096; }
@@ -104,6 +110,46 @@
         .accordion-icon { transition: transform 0.3s; }
         .accordion-icon.rotate { transform: rotate(180deg); }
 
+        /* 批量录入表格样式 */
+        .batch-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        .batch-table th { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 0.5rem; text-align: center; font-weight: 600; position: sticky; top: 0; white-space: nowrap; }
+        .batch-table td { padding: 0.3rem; border: 1px solid var(--border); text-align: center; }
+        .batch-table td input, .batch-table td select { width: 100%; padding: 0.4rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.8rem; }
+        .batch-table td input:focus, .batch-table td select:focus { border-color: var(--accent); outline: none; }
+        .batch-table tr:nth-child(even) { background: #f7fafc; }
+        .batch-table tr:hover { background: #edf2f7; }
+        .batch-table .row-num { width: 30px; text-align: center; font-weight: 600; color: var(--primary); background: #edf2f7; }
+        .batch-actions { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+        .paste-hint { background: #ebf8ff; border: 1px dashed var(--accent); border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.8rem; color: #2c5282; }
+        
+        /* 月度汇总弹窗 */
+        .month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+        @media (min-width: 768px) { .month-grid { grid-template-columns: repeat(4, 1fr); } }
+        .month-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem; border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .month-card:hover { transform: scale(1.05); box-shadow: 0 8px 16px rgba(0,0,0,0.2); }
+        .month-card .month-name { font-size: 1.1rem; font-weight: 600; }
+        .month-card .month-amount { font-size: 1.2rem; font-weight: 700; margin-top: 0.3rem; }
+        .month-card .month-count { font-size: 0.7rem; opacity: 0.9; margin-top: 0.2rem; }
+
+        /* 每日明细录入表格样式 */
+        .daily-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        .daily-table th { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 0.4rem; text-align: center; font-weight: 600; position: sticky; top: 0; white-space: nowrap; }
+        .daily-table td { padding: 0.25rem 0.3rem; border: 1px solid var(--border); text-align: center; }
+        .daily-table td input { width: 100%; padding: 0.3rem; border: 1px solid var(--border); border-radius: 3px; font-size: 0.75rem; text-align: right; }
+        .daily-table td input:focus { border-color: var(--accent); outline: none; }
+        .daily-table tr:nth-child(even) { background: #f7fafc; }
+        .daily-table tr:hover { background: #edf2f7; }
+        .daily-table .day-col { width: 40px; text-align: center; font-weight: 600; color: var(--primary); background: #edf2f7; }
+        .daily-table .weekend { background: #fff5f5; }
+        .daily-table .weekend .day-col { background: #fed7d7; color: var(--danger); }
+        .daily-table .total-row { font-weight: 600; background: #e6fffa; }
+        .daily-table .total-row .day-col { background: #81e6d9; color: #234e52; }
+        .daily-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin: 1rem 0; }
+        @media (min-width: 768px) { .daily-summary { grid-template-columns: repeat(4, 1fr); } }
+        .daily-summary-card { background: linear-gradient(135deg, var(--accent), var(--secondary)); color: white; padding: 0.75rem; border-radius: 8px; text-align: center; }
+        .daily-summary-card .label { font-size: 0.7rem; opacity: 0.9; }
+        .daily-summary-card .value { font-size: 1.1rem; font-weight: 700; margin-top: 0.2rem; }
+
         /* 横屏与宽屏优化：左侧导航栏 */
         @media screen and (min-width: 768px) {
             body { display: flex; flex-direction: row; }
@@ -121,7 +167,7 @@
         @media print {
             @page { size: A4 landscape; margin: 1.5cm; }
             body { background: white; font-size: 10pt; }
-            .tab-bar, .header, .btn, .no-print, .section-tabs, .print-queue, .audit-nav, .modal-overlay, .search-box { display: none !important; }
+            .tab-bar, .header, .btn, .no-print, .section-tabs, .print-queue, .audit-nav, .modal-overlay, .search-box, .landscape-btn { display: none !important; }
             .main-content { padding: 0; max-width: 100%; margin-left: 0 !important; }
             .card { box-shadow: none; border: 1px solid #333; break-inside: avoid; margin-bottom: 0.5rem; page-break-inside: avoid; }
             .card-title { border-bottom: 2px solid #333; color: black; }
@@ -149,8 +195,11 @@
 
 <!-- 顶部导航 -->
 <div class="header">
-    <h1>📊 民办非企业财务审计系统</h1>
-    <div class="subtitle" id="headerSubtitle">基础信息设置</div>
+    <div>
+        <h1>📊 民办非企业财务审计系统</h1>
+        <div class="subtitle" id="headerSubtitle">基础信息设置</div>
+    </div>
+    <button class="landscape-btn no-print" onclick="toggleLandscape()" id="landscapeBtn">📱 横屏</button>
 </div>
 
 <!-- 打印队列按钮 -->
@@ -297,6 +346,7 @@
                 <button class="section-tab active" onclick="switchTerm(this, 'term-spring')">春季学期(2-6月)</button>
                 <button class="section-tab" onclick="switchTerm(this, 'term-summer')">暑期补课(7-8月)</button>
                 <button class="section-tab" onclick="switchTerm(this, 'term-fall')">秋季学期(9-1月)</button>
+                <button class="section-tab" onclick="switchTerm(this, 'term-winter')">寒假补课(1-2月)</button>
             </div>
             
             <div id="term-spring" class="term-panel">
@@ -336,6 +386,21 @@
                 </div>
             </div>
             
+            <div id="term-winter" class="term-panel hidden">
+                <div class="btn-row">
+                    <div class="form-group" style="flex:1"><label class="form-label">模版学生人数</label><input type="number" class="form-input" id="winterTemplate" value="80"></div>
+                    <div class="form-group" style="flex:1"><label class="form-label">本学期学生人数</label><input type="number" class="form-input" id="winterActual" value="85"></div>
+                </div>
+                <div class="btn-row">
+                    <div class="form-group" style="flex:1"><label class="form-label">乘坐校车人数</label><input type="number" class="form-input" id="winterBus" value="35"></div>
+                    <div class="form-group" style="flex:1"><label class="form-label">保教费标准(元/学期)</label><input type="number" class="form-input" id="winterTuition" value="2200"></div>
+                </div>
+                <div class="btn-row">
+                    <div class="form-group" style="flex:1"><label class="form-label">伙食费标准(元/月)</label><input type="number" class="form-input" id="winterMeal" value="784"></div>
+                    <div class="form-group" style="flex:1"><label class="form-label">大班领补贴人数</label><input type="number" class="form-input" id="winterSubsidy" value="30"></div>
+                </div>
+            </div>
+            
             <button class="btn btn-success" onclick="calculateEnrollment()">🧮 自动计算招生倍率与收入预测</button>
             <div id="enrollmentResult" style="margin-top: 1rem; padding: 1rem; background: #f0fff4; border-radius: 8px; display: none;">
                 <div class="stats-grid" id="enrollmentStats"></div>
@@ -343,42 +408,70 @@
         </div>
     </div>
 
-    <!-- ========== 模块2: 收入管理（自动生成凭证） ========== -->
+    <!-- ========== 模块2: 收入管理（批量录入 + 月度查看） ========== -->
     <div id="module-income" class="module-page hidden">
         <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">本月收入</div><div class="stat-value" id="monthIncomeTotal">¥0</div></div>
-            <div class="stat-card"><div class="stat-label">本年累计收入</div><div class="stat-value" id="yearIncomeTotal">¥0</div></div>
-            <div class="stat-card"><div class="stat-label">已生成凭证</div><div class="stat-value" id="incomeVoucherCount">0</div></div>
-            <div class="stat-card"><div class="stat-label">收入项目数</div><div class="stat-value" id="incomeItemCount">0</div></div>
+            <div class="stat-card" onclick="openMonthView('income')">
+                <span class="click-hint">点击查看 ▶</span>
+                <div class="stat-label">本月收入</div>
+                <div class="stat-value" id="monthIncomeTotal">¥0</div>
+            </div>
+            <div class="stat-card" onclick="openMonthView('income')">
+                <span class="click-hint">点击查看 ▶</span>
+                <div class="stat-label">本年累计收入</div>
+                <div class="stat-value" id="yearIncomeTotal">¥0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">已生成凭证</div>
+                <div class="stat-value" id="incomeVoucherCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">收入项目数</div>
+                <div class="stat-value" id="incomeItemCount">0</div>
+            </div>
         </div>
 
+        <!-- 批量录入区域 -->
         <div class="card no-print">
-            <div class="card-title" style="display:flex;justify-content:space-between;">
-                <span>💰 收入明细录入</span>
-                <button class="btn btn-success" style="width:auto;" onclick="openAddIncomeItemModal()">➕ 新增收入项目</button>
+            <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+                <span>💰 收入明细批量录入（一次可填20行）</span>
+                <div style="display:flex;gap:0.5rem;">
+                    <button class="btn btn-success btn-sm" onclick="openAddIncomeItemModal()">➕ 新增收入项目</button>
+                </div>
             </div>
-            <div class="btn-row">
-                <div class="form-group" style="flex:1"><label class="form-label">收入日期</label><input type="date" class="form-input" id="incomeDate"></div>
-                <div class="form-group" style="flex:1"><label class="form-label">收入项目</label><select class="form-select" id="incomeItemSelect"></select></div>
+            
+            <div class="paste-hint">
+                <strong>💡 提示：</strong>可以从Excel复制数据（日期、项目、单价、数量、金额、摘要），直接粘贴到下方表格中。每行数据用Tab或逗号分隔。
             </div>
-            <div class="btn-row">
-                <div class="form-group" style="flex:1"><label class="form-label">单价(元)</label><input type="number" class="form-input" id="incomePrice" value="0"></div>
-                <div class="form-group" style="flex:1"><label class="form-label">数量/人数</label><input type="number" class="form-input" id="incomeQuantity" value="1"></div>
+            
+            <div class="batch-actions">
+                <button class="btn btn-primary btn-sm" onclick="addIncomeRows(5)">➕ 添加5行</button>
+                <button class="btn btn-primary btn-sm" onclick="addIncomeRows(10)">➕ 添加10行</button>
+                <button class="btn btn-secondary btn-sm" onclick="clearIncomeBatch()">🗑️ 清空表格</button>
+                <button class="btn btn-info btn-sm" onclick="fillIncomeDefaultDate()">📅 填充默认日期</button>
             </div>
-            <div class="form-group">
-                <label class="form-label">金额(元)</label>
-                <input type="number" class="form-input" id="incomeAmount" value="0" readonly style="background:#f7fafc;font-weight:600;">
+            
+            <div class="table-container" style="max-height: 500px; overflow: auto;">
+                <table class="batch-table" id="incomeBatchTable">
+                    <thead>
+                        <tr>
+                            <th class="row-num">#</th>
+                            <th>日期</th>
+                            <th>收入项目</th>
+                            <th>单价(元)</th>
+                            <th>数量</th>
+                            <th>金额(元)</th>
+                            <th>摘要</th>
+                            <th>生成凭证</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incomeBatchBody"></tbody>
+                </table>
             </div>
-            <div class="form-group">
-                <label class="form-label">摘要</label>
-                <input type="text" class="form-input" id="incomeSummary" placeholder="例如：收到2025年春季保教费">
-            </div>
-            <div class="form-group">
-                <label class="form-label"><input type="checkbox" id="autoGenVoucher" checked> 自动生成会计凭证（借：银行存款 / 现金，贷：对应收入科目）</label>
-            </div>
-            <div style="display:flex;gap:0.5rem;">
-                <button class="btn btn-primary" onclick="saveIncomeRecord()">💾 保存并生成凭证</button>
-                <button class="btn btn-secondary" onclick="calcIncomeAmount()">🧮 计算金额</button>
+            
+            <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+                <button class="btn btn-primary" onclick="saveIncomeBatch()">💾 批量保存并生成凭证</button>
+                <button class="btn btn-success" onclick="calcIncomeBatchAmounts()">🧮 自动计算金额</button>
             </div>
         </div>
 
@@ -401,36 +494,69 @@
         </div>
     </div>
 
-    <!-- ========== 模块3: 支出管理（自动生成凭证） ========== -->
+    <!-- ========== 模块3: 支出管理（批量录入 + 月度查看） ========== -->
     <div id="module-expense" class="module-page hidden">
         <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">本月支出</div><div class="stat-value" id="monthExpenseTotal">¥0</div></div>
-            <div class="stat-card"><div class="stat-label">本年累计支出</div><div class="stat-value" id="yearExpenseTotal">¥0</div></div>
-            <div class="stat-card"><div class="stat-label">已生成凭证</div><div class="stat-value" id="expenseVoucherCount">0</div></div>
-            <div class="stat-card"><div class="stat-label">支出分类数</div><div class="stat-value" id="expenseCategoryCount">0</div></div>
+            <div class="stat-card" onclick="openMonthView('expense')">
+                <span class="click-hint">点击查看 ▶</span>
+                <div class="stat-label">本月支出</div>
+                <div class="stat-value" id="monthExpenseTotal">¥0</div>
+            </div>
+            <div class="stat-card" onclick="openMonthView('expense')">
+                <span class="click-hint">点击查看 ▶</span>
+                <div class="stat-label">本年累计支出</div>
+                <div class="stat-value" id="yearExpenseTotal">¥0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">已生成凭证</div>
+                <div class="stat-value" id="expenseVoucherCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">支出分类数</div>
+                <div class="stat-value" id="expenseCategoryCount">0</div>
+            </div>
         </div>
 
+        <!-- 批量录入区域 -->
         <div class="card no-print">
-            <div class="card-title" style="display:flex;justify-content:space-between;">
-                <span>💸 支出明细录入</span>
-                <button class="btn btn-success" style="width:auto;" onclick="openAddExpenseCategoryModal()">➕ 新增支出分类</button>
+            <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+                <span>💸 支出明细批量录入（一次可填20行）</span>
+                <div style="display:flex;gap:0.5rem;">
+                    <button class="btn btn-success btn-sm" onclick="openAddExpenseCategoryModal()">➕ 新增支出分类</button>
+                </div>
             </div>
-            <div class="btn-row">
-                <div class="form-group" style="flex:1"><label class="form-label">支出日期</label><input type="date" class="form-input" id="expenseDate"></div>
-                <div class="form-group" style="flex:1"><label class="form-label">支出分类</label><select class="form-select" id="expenseCategorySelect"></select></div>
+            
+            <div class="paste-hint">
+                <strong>💡 提示：</strong>可以从Excel复制数据（日期、分类、金额、支付方式、摘要），直接粘贴到下方表格中。每行数据用Tab或逗号分隔。
             </div>
-            <div class="btn-row">
-                <div class="form-group" style="flex:1"><label class="form-label">金额(元)</label><input type="number" class="form-input" id="expenseAmount" value="0"></div>
-                <div class="form-group" style="flex:1"><label class="form-label">支付方式</label><select class="form-select" id="expensePayMethod"><option value="cash">现金</option><option value="bank">银行存款</option></select></div>
+            
+            <div class="batch-actions">
+                <button class="btn btn-primary btn-sm" onclick="addExpenseRows(5)">➕ 添加5行</button>
+                <button class="btn btn-primary btn-sm" onclick="addExpenseRows(10)">➕ 添加10行</button>
+                <button class="btn btn-secondary btn-sm" onclick="clearExpenseBatch()">🗑️ 清空表格</button>
+                <button class="btn btn-info btn-sm" onclick="fillExpenseDefaultDate()">📅 填充默认日期</button>
             </div>
-            <div class="form-group">
-                <label class="form-label">摘要</label>
-                <input type="text" class="form-input" id="expenseSummary" placeholder="例如：支付1月份食材采购款">
+            
+            <div class="table-container" style="max-height: 500px; overflow: auto;">
+                <table class="batch-table" id="expenseBatchTable">
+                    <thead>
+                        <tr>
+                            <th class="row-num">#</th>
+                            <th>日期</th>
+                            <th>支出分类</th>
+                            <th>金额(元)</th>
+                            <th>支付方式</th>
+                            <th>摘要</th>
+                            <th>生成凭证</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseBatchBody"></tbody>
+                </table>
             </div>
-            <div class="form-group">
-                <label class="form-label"><input type="checkbox" id="autoGenExpenseVoucher" checked> 自动生成会计凭证（借：对应费用科目，贷：银行存款 / 现金）</label>
+            
+            <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+                <button class="btn btn-primary" onclick="saveExpenseBatch()">💾 批量保存并生成凭证</button>
             </div>
-            <button class="btn btn-primary" onclick="saveExpenseRecord()">💾 保存并生成凭证</button>
         </div>
 
         <div class="card">
@@ -1052,17 +1178,49 @@
 
         <div id="special-meal" class="special-panel">
             <div class="card no-print">
-                <div class="card-title">🍽️ 幼儿膳费收支录入</div>
-                <div class="form-group"><label class="form-label">选择月份</label><select class="form-select" id="mealMonth" onchange="loadMealData()"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div>
-                <div class="form-group"><label class="form-label">本月收入</label><input type="number" class="form-input" id="mealIncome" value="0"></div>
-                <div class="card-title">支出明细分类</div>
-                <div class="btn-row"><div class="form-group" style="flex:1"><label class="form-label"><span class="expense-category cat-meat">肉类</span></label><input type="number" class="form-input meal-expense" data-cat="meat" value="0"></div><div class="form-group" style="flex:1"><label class="form-label"><span class="expense-category cat-veg">蔬菜</span></label><input type="number" class="form-input meal-expense" data-cat="veg" value="0"></div></div>
-                <div class="btn-row"><div class="form-group" style="flex:1"><label class="form-label"><span class="expense-category cat-gas">煤气</span></label><input type="number" class="form-input meal-expense" data-cat="gas" value="0"></div><div class="form-group" style="flex:1"><label class="form-label"><span class="expense-category cat-grain">粮油</span></label><input type="number" class="form-input meal-expense" data-cat="grain" value="0"></div></div>
-                <div class="btn-row"><div class="form-group" style="flex:1"><label class="form-label"><span class="expense-category cat-seasoning">调味品</span></label><input type="number" class="form-input meal-expense" data-cat="seasoning" value="0"></div><div class="form-group" style="flex:1"><label class="form-label"><span class="expense-category cat-other">其他</span></label><input type="number" class="form-input meal-expense" data-cat="other" value="0"></div></div>
-                <div style="display:flex;gap:0.5rem;"><button class="btn btn-primary" onclick="saveMealData()">💾 保存本月数据</button><button class="btn btn-success" onclick="calcMealBalance()">🧮 计算结余</button></div>
+                <div class="card-title">🍽️ 幼儿膳费收支录入（按日明细）</div>
+                <div class="btn-row">
+                    <div class="form-group" style="flex:1"><label class="form-label">选择年份</label><select class="form-select" id="mealDailyYear" onchange="renderMealDailyTable()"><option value="2024">2024年</option><option value="2025" selected>2025年</option><option value="2026">2026年</option></select></div>
+                    <div class="form-group" style="flex:1"><label class="form-label">选择月份</label><select class="form-select" id="mealDailyMonth" onchange="renderMealDailyTable()"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div>
+                </div>
+                
+                <div class="daily-summary" id="mealDailySummary">
+                    <div class="daily-summary-card"><div class="label">本月收入合计</div><div class="value" id="mealDailyTotalIncome">¥0</div></div>
+                    <div class="daily-summary-card"><div class="label">本月支出合计</div><div class="value" id="mealDailyTotalExpense">¥0</div></div>
+                    <div class="daily-summary-card"><div class="label">本月结余</div><div class="value" id="mealDailyBalance">¥0</div></div>
+                    <div class="daily-summary-card"><div class="label">已录入天数</div><div class="value" id="mealDailyDays">0/0</div></div>
+                </div>
+
+                <div class="table-container" style="max-height: 600px; overflow: auto;">
+                    <table class="daily-table" id="mealDailyTable">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>星期</th>
+                                <th>收入(元)</th>
+                                <th>肉类</th>
+                                <th>蔬菜</th>
+                                <th>煤气</th>
+                                <th>粮油</th>
+                                <th>调味品</th>
+                                <th>其他</th>
+                                <th>日支出合计</th>
+                                <th>日结余</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mealDailyBody"></tbody>
+                    </table>
+                </div>
+                
+                <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+                    <button class="btn btn-primary" onclick="saveMealDailyData()">💾 保存本月每日数据</button>
+                    <button class="btn btn-success" onclick="calcMealDailyTotal()">🧮 计算本月合计</button>
+                    <button class="btn btn-info" onclick="fillMealDailyDefault()">📋 填充默认数据</button>
+                </div>
             </div>
+            
             <div class="card">
-                <div class="card-title" style="display:flex;justify-content:space-between;"><span>📊 幼儿膳费收支情况表</span><div class="no-print" style="display:flex;gap:0.5rem;"><button class="btn btn-secondary" style="width:auto;" onclick="addToPrintQueue('special-meal')">🖨️ 加入打印队列</button><button class="btn btn-secondary" style="width:auto;" onclick="window.print()">打印</button></div></div>
+                <div class="card-title" style="display:flex;justify-content:space-between;"><span>📊 幼儿膳费月度汇总表</span><div class="no-print" style="display:flex;gap:0.5rem;"><button class="btn btn-secondary" style="width:auto;" onclick="addToPrintQueue('special-meal')">🖨️ 加入打印队列</button><button class="btn btn-secondary" style="width:auto;" onclick="window.print()">打印</button></div></div>
                 <div style="text-align:center;margin-bottom:1rem;font-weight:600;"><span class="ledger-year">2025</span>年<span class="ledger-unitName"></span>幼儿膳费收支情况表</div>
                 <div class="table-container"><table class="data-table special-table" id="mealReportTable"><thead><tr><th>月份</th><th>收入</th><th>支出</th><th>肉类</th><th>蔬菜</th><th>煤气</th><th>粮油</th><th>调味品</th><th>其他</th></tr></thead><tbody id="mealReportBody"></tbody></table></div>
             </div>
@@ -1209,6 +1367,34 @@
 <div class="modal-overlay" id="addExpenseCategoryModal"><div class="modal-content"><div class="modal-header"><span class="modal-title">➕ 新增支出分类</span><button class="modal-close" onclick="closeModal('addExpenseCategoryModal')">×</button></div><div class="form-group"><label class="form-label">分类编码</label><input type="text" class="form-input" id="newExpenseCode" placeholder="例如：ZC-015"></div><div class="form-group"><label class="form-label">分类名称</label><input type="text" class="form-input" id="newExpenseName" placeholder="例如：网络通讯费"></div><div class="form-group"><label class="form-label">所属专项</label><select class="form-select" id="newExpenseSpecial"><option value="general">通用支出</option><option value="meal">幼儿伙食</option><option value="teacher">教职工伙食</option><option value="bus">校车</option><option value="dorm">住宿</option><option value="supplies">生活用品</option></select></div><div class="form-group"><label class="form-label">对应会计科目</label><select class="form-select" id="newExpenseAccount"></select></div><button class="btn btn-primary" onclick="addExpenseCategory()">💾 保存支出分类</button></div></div>
 <div class="modal-overlay" id="printQueueModal"><div class="modal-content"><div class="modal-header"><span class="modal-title">🖨️ 打印队列</span><button class="modal-close" onclick="closeModal('printQueueModal')">×</button></div><div id="printQueueList" style="margin-bottom: 1rem;"></div><div class="btn-row"><button class="btn btn-primary" onclick="executePrintQueue()">🖨️ 立即打印队列</button><button class="btn btn-danger" onclick="clearPrintQueue()">🗑️ 清空队列</button></div></div></div>
 
+<!-- 月度查看弹窗 -->
+<div class="modal-overlay" id="monthViewModal">
+    <div class="modal-content" style="max-width: 700px;">
+        <div class="modal-header">
+            <span class="modal-title" id="monthViewTitle">📅 月度收入汇总</span>
+            <button class="modal-close" onclick="closeModal('monthViewModal')">×</button>
+        </div>
+        <div class="form-group no-print">
+            <label class="form-label">选择年份</label>
+            <select class="form-select" id="monthViewYear" onchange="renderMonthGrid()">
+                <option value="2024">2024年</option>
+                <option value="2025" selected>2025年</option>
+                <option value="2026">2026年</option>
+            </select>
+        </div>
+        <div id="monthGridContainer" class="month-grid"></div>
+        <div id="monthDetailContainer" style="margin-top: 1rem; display: none;">
+            <div class="card-title" id="monthDetailTitle">明细</div>
+            <div class="table-container">
+                <table class="data-table" id="monthDetailTable">
+                    <thead id="monthDetailHead"></thead>
+                    <tbody id="monthDetailBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 // ==================== 全局数据存储 ====================
 const DB = {
@@ -1239,40 +1425,35 @@ const DB = {
     ],
     incomeRecords: [], expenseRecords: [], vouchers: [],
     openingBalance: {}, auditAdjustments: [],
-    meal: {}, teacher: {}, bus: {}, dorm: {}, supplies: {}, fund: []
+    meal: {}, teacher: {}, bus: {}, dorm: {}, supplies: {}, fund: [],
+    // 新增：幼儿伙食每日明细数据
+    mealDaily: {}
 };
 
 let printQueue = [];
 let currentAuditPanel = 'audit-overview';
+let currentMonthViewType = 'income';
+let incomeBatchRowCount = 0;
+let expenseBatchRowCount = 0;
+let isLandscape = false;
 
 // 初始化
 document.addEventListener('DOMContentLoaded', function() {
     loadAllData();
     initDefaults();
     renderAll();
-    var incomeDate = document.getElementById('incomeDate');
-    if (incomeDate) incomeDate.valueAsDate = new Date();
-    var expenseDate = document.getElementById('expenseDate');
-    if (expenseDate) expenseDate.valueAsDate = new Date();
+    initBatchTables();
     var voucherDate = document.getElementById('voucherDate');
     if (voucherDate) voucherDate.valueAsDate = new Date();
     var adjustDate = document.getElementById('adjustDate');
     if (adjustDate) adjustDate.valueAsDate = new Date();
     renderOpeningBalanceTable();
     
-    // 收入金额自动计算事件绑定
-    var incomeItemSelect = document.getElementById('incomeItemSelect');
-    if (incomeItemSelect) {
-        incomeItemSelect.addEventListener('change', function() {
-            var item = DB.incomeItems.find(function(i) { return i.code === this.value; }.bind(this));
-            if (item) document.getElementById('incomePrice').value = item.price;
-            calcIncomeAmount();
-        });
-    }
-    var incomeQty = document.getElementById('incomeQuantity');
-    if (incomeQty) incomeQty.addEventListener('input', calcIncomeAmount);
-    var incomePriceEl = document.getElementById('incomePrice');
-    if (incomePriceEl) incomePriceEl.addEventListener('input', calcIncomeAmount);
+    // 绑定粘贴事件
+    bindPasteEvents();
+    
+    // 初始化幼儿伙食每日明细表
+    renderMealDailyTable();
 });
 
 function initDefaults() {
@@ -1291,6 +1472,325 @@ function initDefaults() {
             '3101': { debit: 0, credit: 154845.69 }
         };
     }
+    // 初始化每日明细数据结构
+    if (!DB.mealDaily) DB.mealDaily = {};
+}
+
+// ==================== 横屏切换 ====================
+function toggleLandscape() {
+    isLandscape = !isLandscape;
+    var btn = document.getElementById('landscapeBtn');
+    if (isLandscape) {
+        document.body.classList.add('landscape-mode');
+        btn.textContent = '📱 竖屏';
+        if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(function() {});
+        }
+    } else {
+        document.body.classList.remove('landscape-mode');
+        btn.textContent = '📱 横屏';
+        if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+        }
+    }
+}
+
+// ==================== 批量录入表格初始化 ====================
+function initBatchTables() {
+    addIncomeRows(20);
+    addExpenseRows(20);
+}
+
+function getIncomeItemOptions() {
+    return DB.incomeItems.map(function(item) {
+        return '<option value="' + item.code + '">' + item.code + ' ' + item.name + '</option>';
+    }).join('');
+}
+
+function getExpenseCategoryOptions() {
+    return DB.expenseCategories.map(function(cat) {
+        return '<option value="' + cat.code + '">' + cat.code + ' ' + cat.name + '</option>';
+    }).join('');
+}
+
+function addIncomeRows(count) {
+    var tbody = document.getElementById('incomeBatchBody');
+    var options = getIncomeItemOptions();
+    var today = new Date().toISOString().split('T')[0];
+    for (var i = 0; i < count; i++) {
+        incomeBatchRowCount++;
+        var row = document.createElement('tr');
+        row.innerHTML = 
+            '<td class="row-num">' + incomeBatchRowCount + '</td>' +
+            '<td><input type="date" class="batch-date" value="' + today + '"></td>' +
+            '<td><select class="batch-item">' + options + '</select></td>' +
+            '<td><input type="number" class="batch-price" placeholder="0" onchange="calcBatchRowAmount(this)"></td>' +
+            '<td><input type="number" class="batch-qty" value="1" onchange="calcBatchRowAmount(this)"></td>' +
+            '<td><input type="number" class="batch-amount" placeholder="0" readonly style="background:#f7fafc;font-weight:600;"></td>' +
+            '<td><input type="text" class="batch-summary" placeholder="摘要"></td>' +
+            '<td><input type="checkbox" class="batch-voucher" checked></td>';
+        tbody.appendChild(row);
+    }
+}
+
+function addExpenseRows(count) {
+    var tbody = document.getElementById('expenseBatchBody');
+    var options = getExpenseCategoryOptions();
+    var today = new Date().toISOString().split('T')[0];
+    for (var i = 0; i < count; i++) {
+        expenseBatchRowCount++;
+        var row = document.createElement('tr');
+        row.innerHTML = 
+            '<td class="row-num">' + expenseBatchRowCount + '</td>' +
+            '<td><input type="date" class="batch-date" value="' + today + '"></td>' +
+            '<td><select class="batch-cat">' + options + '</select></td>' +
+            '<td><input type="number" class="batch-amount" placeholder="0"></td>' +
+            '<td><select class="batch-pay"><option value="cash">现金</option><option value="bank">银行存款</option></select></td>' +
+            '<td><input type="text" class="batch-summary" placeholder="摘要"></td>' +
+            '<td><input type="checkbox" class="batch-voucher" checked></td>';
+        tbody.appendChild(row);
+    }
+}
+
+function clearIncomeBatch() {
+    document.getElementById('incomeBatchBody').innerHTML = '';
+    incomeBatchRowCount = 0;
+    addIncomeRows(20);
+}
+
+function clearExpenseBatch() {
+    document.getElementById('expenseBatchBody').innerHTML = '';
+    expenseBatchRowCount = 0;
+    addExpenseRows(20);
+}
+
+function fillIncomeDefaultDate() {
+    var today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('#incomeBatchBody .batch-date').forEach(function(input) {
+        if (!input.value) input.value = today;
+    });
+}
+
+function fillExpenseDefaultDate() {
+    var today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('#expenseBatchBody .batch-date').forEach(function(input) {
+        if (!input.value) input.value = today;
+    });
+}
+
+function calcBatchRowAmount(el) {
+    var row = el.closest('tr');
+    var price = parseFloat(row.querySelector('.batch-price').value) || 0;
+    var qty = parseInt(row.querySelector('.batch-qty').value) || 0;
+    row.querySelector('.batch-amount').value = (price * qty).toFixed(2);
+}
+
+function calcIncomeBatchAmounts() {
+    document.querySelectorAll('#incomeBatchBody tr').forEach(function(row) {
+        var price = parseFloat(row.querySelector('.batch-price').value) || 0;
+        var qty = parseInt(row.querySelector('.batch-qty').value) || 0;
+        row.querySelector('.batch-amount').value = (price * qty).toFixed(2);
+    });
+}
+
+// ==================== Excel粘贴导入 ====================
+function bindPasteEvents() {
+    document.getElementById('incomeBatchTable').addEventListener('paste', function(e) {
+        handlePaste(e, 'income');
+    });
+    document.getElementById('expenseBatchTable').addEventListener('paste', function(e) {
+        handlePaste(e, 'expense');
+    });
+}
+
+function handlePaste(e, type) {
+    e.preventDefault();
+    var text = (e.clipboardData || window.clipboardData).getData('text');
+    var lines = text.split('\n').filter(function(l) { return l.trim(); });
+    var startRow = e.target.closest('tr');
+    if (!startRow) return;
+    var rows = Array.from(startRow.parentElement.children);
+    var startIndex = rows.indexOf(startRow);
+    
+    lines.forEach(function(line, i) {
+        var row = rows[startIndex + i];
+        if (!row) {
+            if (type === 'income') addIncomeRows(1);
+            else addExpenseRows(1);
+            row = rows[startIndex + i] || rows[rows.length - 1];
+        }
+        var cells = line.split('\t').map(function(c) { return c.trim(); });
+        if (type === 'income') fillIncomeRowFromPaste(row, cells);
+        else fillExpenseRowFromPaste(row, cells);
+    });
+}
+
+function fillIncomeRowFromPaste(row, cells) {
+    if (cells[0]) row.querySelector('.batch-date').value = formatDate(cells[0]);
+    if (cells[1]) {
+        var item = DB.incomeItems.find(function(i) { return i.name === cells[1] || i.code === cells[1]; });
+        if (item) row.querySelector('.batch-item').value = item.code;
+    }
+    if (cells[2]) row.querySelector('.batch-price').value = parseFloat(cells[2]) || 0;
+    if (cells[3]) row.querySelector('.batch-qty').value = parseInt(cells[3]) || 1;
+    if (cells[4]) row.querySelector('.batch-amount').value = parseFloat(cells[4]) || 0;
+    else calcBatchRowAmount(row.querySelector('.batch-price'));
+    if (cells[5]) row.querySelector('.batch-summary').value = cells[5];
+}
+
+function fillExpenseRowFromPaste(row, cells) {
+    if (cells[0]) row.querySelector('.batch-date').value = formatDate(cells[0]);
+    if (cells[1]) {
+        var cat = DB.expenseCategories.find(function(c) { return c.name === cells[1] || c.code === cells[1]; });
+        if (cat) row.querySelector('.batch-cat').value = cat.code;
+    }
+    if (cells[2]) row.querySelector('.batch-amount').value = parseFloat(cells[2]) || 0;
+    if (cells[3]) row.querySelector('.batch-pay').value = cells[3].indexOf('银行') > -1 ? 'bank' : 'cash';
+    if (cells[4]) row.querySelector('.batch-summary').value = cells[4];
+}
+
+function formatDate(str) {
+    if (!str) return '';
+    if (str.match(/^\d{4}-\d{2}-\d{2}$/)) return str;
+    if (str.match(/^\d{4}\/\d{2}\/\d{2}$/)) return str.replace(/\//g, '-');
+    if (str.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+        var p = str.split('/');
+        return p[2] + '-' + p[1] + '-' + p[0];
+    }
+    return str;
+}
+
+// ==================== 批量保存 ====================
+function saveIncomeBatch() {
+    var saved = 0;
+    document.querySelectorAll('#incomeBatchBody tr').forEach(function(row) {
+        var date = row.querySelector('.batch-date').value;
+        var itemCode = row.querySelector('.batch-item').value;
+        var price = parseFloat(row.querySelector('.batch-price').value) || 0;
+        var qty = parseInt(row.querySelector('.batch-qty').value) || 0;
+        var amount = parseFloat(row.querySelector('.batch-amount').value) || 0;
+        var summary = row.querySelector('.batch-summary').value;
+        var genVoucher = row.querySelector('.batch-voucher').checked;
+        
+        if (!date || !itemCode || amount <= 0) return;
+        
+        var item = DB.incomeItems.find(function(i) { return i.code === itemCode; });
+        var record = { date: date, itemCode: itemCode, itemName: item ? item.name : '', price: price, qty: qty, amount: amount, summary: summary || ('收到' + (item ? item.name : '')), voucherNo: '' };
+        
+        if (genVoucher) {
+            var voucherNo = '记-' + String(DB.vouchers.length + 1).padStart(3, '0');
+            record.voucherNo = voucherNo;
+            DB.vouchers.push({ date: date, no: voucherNo, summary: record.summary, entries: [
+                { account: '1002', name: '银行存款', debit: amount, credit: 0 },
+                { account: item.account, name: item.name, debit: 0, credit: amount }
+            ]});
+        }
+        DB.incomeRecords.push(record);
+        saved++;
+    });
+    
+    if (saved > 0) {
+        saveData(); renderIncomeTable(); updateStats();
+        alert('✅ 成功保存 ' + saved + ' 条收入记录，并生成对应凭证');
+        clearIncomeBatch();
+    } else {
+        alert('没有可保存的数据，请至少填写一行完整信息');
+    }
+}
+
+function saveExpenseBatch() {
+    var saved = 0;
+    document.querySelectorAll('#expenseBatchBody tr').forEach(function(row) {
+        var date = row.querySelector('.batch-date').value;
+        var catCode = row.querySelector('.batch-cat').value;
+        var amount = parseFloat(row.querySelector('.batch-amount').value) || 0;
+        var payMethod = row.querySelector('.batch-pay').value;
+        var summary = row.querySelector('.batch-summary').value;
+        var genVoucher = row.querySelector('.batch-voucher').checked;
+        
+        if (!date || !catCode || amount <= 0) return;
+        
+        var cat = DB.expenseCategories.find(function(c) { return c.code === catCode; });
+        var record = { date: date, catCode: catCode, catName: cat ? cat.name : '', amount: amount, payMethod: payMethod, summary: summary || ('支付' + (cat ? cat.name : '')), voucherNo: '' };
+        
+        if (genVoucher) {
+            var voucherNo = '记-' + String(DB.vouchers.length + 1).padStart(3, '0');
+            record.voucherNo = voucherNo;
+            var payAccount = payMethod === 'cash' ? '1001' : '1002', payName = payMethod === 'cash' ? '库存现金' : '银行存款';
+            DB.vouchers.push({ date: date, no: voucherNo, summary: record.summary, entries: [
+                { account: cat.account, name: cat.name, debit: amount, credit: 0 },
+                { account: payAccount, name: payName, debit: 0, credit: amount }
+            ]});
+        }
+        DB.expenseRecords.push(record);
+        saved++;
+    });
+    
+    if (saved > 0) {
+        saveData(); renderExpenseTable(); updateStats();
+        alert('✅ 成功保存 ' + saved + ' 条支出记录，并生成对应凭证');
+        clearExpenseBatch();
+    } else {
+        alert('没有可保存的数据，请至少填写一行完整信息');
+    }
+}
+
+// ==================== 月度查看功能 ====================
+function openMonthView(type) {
+    currentMonthViewType = type;
+    document.getElementById('monthViewTitle').textContent = type === 'income' ? '📅 月度收入汇总' : '📅 月度支出汇总';
+    document.getElementById('monthDetailContainer').style.display = 'none';
+    renderMonthGrid();
+    document.getElementById('monthViewModal').classList.add('active');
+}
+
+function renderMonthGrid() {
+    var year = document.getElementById('monthViewYear').value;
+    var container = document.getElementById('monthGridContainer');
+    var months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    var records = currentMonthViewType === 'income' ? DB.incomeRecords : DB.expenseRecords;
+    
+    var html = '';
+    for (var m = 1; m <= 12; m++) {
+        var monthRecords = records.filter(function(r) {
+            var d = new Date(r.date);
+            return d.getFullYear() == year && (d.getMonth() + 1) === m;
+        });
+        var total = monthRecords.reduce(function(s, r) { return s + r.amount; }, 0);
+        html += 
+            '<div class="month-card" onclick="showMonthDetail(' + m + ')">' +
+            '<div class="month-name">' + months[m-1] + '</div>' +
+            '<div class="month-amount">¥' + total.toLocaleString() + '</div>' +
+            '<div class="month-count">' + monthRecords.length + ' 笔记录</div>' +
+            '</div>';
+    }
+    container.innerHTML = html;
+}
+
+function showMonthDetail(month) {
+    var year = document.getElementById('monthViewYear').value;
+    var records = currentMonthViewType === 'income' ? DB.incomeRecords : DB.expenseRecords;
+    var monthRecords = records.filter(function(r) {
+        var d = new Date(r.date);
+        return d.getFullYear() == year && (d.getMonth() + 1) === month;
+    });
+    
+    document.getElementById('monthDetailTitle').textContent = year + '年' + month + '月' + (currentMonthViewType === 'income' ? '收入' : '支出') + '明细';
+    document.getElementById('monthDetailContainer').style.display = 'block';
+    
+    if (currentMonthViewType === 'income') {
+        document.getElementById('monthDetailHead').innerHTML = '<tr><th>日期</th><th>收入项目</th><th>单价</th><th>数量</th><th>金额</th><th>摘要</th><th>凭证号</th></tr>';
+        document.getElementById('monthDetailBody').innerHTML = monthRecords.map(function(rec) {
+            return '<tr><td>' + rec.date + '</td><td>' + rec.itemName + '</td><td style="text-align:right;">' + rec.price.toFixed(2) + '</td><td style="text-align:right;">' + rec.qty + '</td>' +
+            '<td style="text-align:right;font-weight:600;">' + rec.amount.toFixed(2) + '</td><td>' + rec.summary + '</td><td>' + (rec.voucherNo || '-') + '</td></tr>';
+        }).join('') + '<tr style="font-weight:600;background:#edf2f7;"><td colspan="4">合计</td><td style="text-align:right;">' + monthRecords.reduce(function(s,r){return s+r.amount;},0).toFixed(2) + '</td><td colspan="2"></td></tr>';
+    } else {
+        document.getElementById('monthDetailHead').innerHTML = '<tr><th>日期</th><th>支出分类</th><th>金额</th><th>支付方式</th><th>摘要</th><th>凭证号</th></tr>';
+        document.getElementById('monthDetailBody').innerHTML = monthRecords.map(function(rec) {
+            return '<tr><td>' + rec.date + '</td><td>' + rec.catName + '</td><td style="text-align:right;font-weight:600;">' + rec.amount.toFixed(2) + '</td>' +
+            '<td>' + (rec.payMethod === 'cash' ? '现金' : '银行存款') + '</td><td>' + rec.summary + '</td><td>' + (rec.voucherNo || '-') + '</td></tr>';
+        }).join('') + '<tr style="font-weight:600;background:#edf2f7;"><td colspan="2">合计</td><td style="text-align:right;">' + monthRecords.reduce(function(s,r){return s+r.amount;},0).toFixed(2) + '</td><td colspan="3"></td></tr>';
+    }
 }
 
 // ==================== 模块切换 ====================
@@ -1303,6 +1803,27 @@ function switchModule(module, btn) {
     document.getElementById('headerSubtitle').textContent = titles[module];
     updateLedgerHeaders();
     if (module === 'audit') autoGenerateAudit();
+    if (module === 'income') refreshIncomeBatchOptions();
+    if (module === 'expense') refreshExpenseBatchOptions();
+    if (module === 'special') renderMealDailyTable();
+}
+
+function refreshIncomeBatchOptions() {
+    var options = getIncomeItemOptions();
+    document.querySelectorAll('#incomeBatchBody .batch-item').forEach(function(sel) {
+        var val = sel.value;
+        sel.innerHTML = options;
+        if (val) sel.value = val;
+    });
+}
+
+function refreshExpenseBatchOptions() {
+    var options = getExpenseCategoryOptions();
+    document.querySelectorAll('#expenseBatchBody .batch-cat').forEach(function(sel) {
+        var val = sel.value;
+        sel.innerHTML = options;
+        if (val) sel.value = val;
+    });
 }
 
 // ==================== 期初数据设置 ====================
@@ -1417,9 +1938,8 @@ function calculateEnrollment() {
 // ==================== 科目/项目/分类管理 ====================
 function renderAll() {
     renderAccountTable(); renderIncomeItems(); renderExpenseCategories();
-    renderAccountSelects(); renderIncomeSelect(); renderExpenseSelect();
-    renderIncomeTable(); renderExpenseTable(); renderAllSpecialReports();
-    updateStats(); renderAccountOptions();
+    renderAccountSelects(); renderIncomeTable(); renderExpenseTable();
+    renderAllSpecialReports(); updateStats(); renderAccountOptions();
 }
 
 function renderAccountTable() {
@@ -1479,22 +1999,6 @@ function renderAccountOptions() {
     });
 }
 
-function renderIncomeSelect() {
-    var el = document.getElementById('incomeItemSelect');
-    if (!el) return;
-    el.innerHTML = DB.incomeItems.map(function(item) {
-        return '<option value="' + item.code + '">' + item.code + ' ' + item.name + ' (¥' + item.price + ')</option>';
-    }).join('');
-}
-
-function renderExpenseSelect() {
-    var el = document.getElementById('expenseCategorySelect');
-    if (!el) return;
-    el.innerHTML = DB.expenseCategories.map(function(cat) {
-        return '<option value="' + cat.code + '">' + cat.code + ' ' + cat.name + '</option>';
-    }).join('');
-}
-
 function openAddAccountModal() { document.getElementById('addAccountModal').classList.add('active'); }
 function addAccount() {
     var code = document.getElementById('newAccountCode').value, name = document.getElementById('newAccountName').value;
@@ -1526,34 +2030,6 @@ function deleteExpenseCategoryByCode(code) { var idx = DB.expenseCategories.find
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
 // ==================== 收入管理 ====================
-function calcIncomeAmount() {
-    var item = DB.incomeItems.find(function(i) { return i.code === document.getElementById('incomeItemSelect').value; });
-    var qty = parseInt(document.getElementById('incomeQuantity').value) || 0;
-    var price = parseFloat(document.getElementById('incomePrice').value) || (item ? item.price : 0);
-    document.getElementById('incomeAmount').value = (price * qty).toFixed(2);
-}
-
-function saveIncomeRecord() {
-    var date = document.getElementById('incomeDate').value, itemCode = document.getElementById('incomeItemSelect').value;
-    var item = DB.incomeItems.find(function(i) { return i.code === itemCode; });
-    var price = parseFloat(document.getElementById('incomePrice').value) || 0;
-    var qty = parseInt(document.getElementById('incomeQuantity').value) || 0;
-    var amount = parseFloat(document.getElementById('incomeAmount').value) || 0;
-    var summary = document.getElementById('incomeSummary').value || ('收到' + (item ? item.name : ''));
-    if (!date || !itemCode || amount <= 0) { alert('请填写完整信息'); return; }
-    var record = { date: date, itemCode: itemCode, itemName: item ? item.name : '', price: price, qty: qty, amount: amount, summary: summary, voucherNo: '' };
-    if (document.getElementById('autoGenVoucher').checked) {
-        var voucherNo = '记-' + String(DB.vouchers.length + 1).padStart(3, '0');
-        record.voucherNo = voucherNo;
-        DB.vouchers.push({ date: date, no: voucherNo, summary: summary, entries: [
-            { account: '1002', name: '银行存款', debit: amount, credit: 0 },
-            { account: item.account, name: item.name, debit: 0, credit: amount }
-        ]});
-    }
-    DB.incomeRecords.push(record); saveData(); renderIncomeTable(); updateStats();
-    alert('✅ 收入已保存' + (record.voucherNo ? '，凭证号：' + record.voucherNo : ''));
-}
-
 function renderIncomeTable() {
     var tbody = document.getElementById('incomeTableBody');
     tbody.innerHTML = DB.incomeRecords.map(function(rec, i) {
@@ -1561,35 +2037,24 @@ function renderIncomeTable() {
         '<td style="text-align:right;font-weight:600;">' + rec.amount.toFixed(2) + '</td><td>' + rec.summary + '</td><td>' + (rec.voucherNo || '-') + '</td>' +
         '<td class="no-print"><button class="btn btn-danger" style="width:auto;padding:0.3rem 0.6rem;" onclick="deleteIncomeRecord(' + i + ')">删除</button></td></tr>';
     }).join('');
-    var total = DB.incomeRecords.reduce(function(sum, r) { return sum + r.amount; }, 0);
-    document.getElementById('monthIncomeTotal').textContent = '¥' + total.toLocaleString();
-    document.getElementById('yearIncomeTotal').textContent = '¥' + total.toLocaleString();
+    
+    var now = new Date();
+    var monthRecords = DB.incomeRecords.filter(function(r) {
+        var d = new Date(r.date);
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    });
+    var monthTotal = monthRecords.reduce(function(sum, r) { return sum + r.amount; }, 0);
+    var yearTotal = DB.incomeRecords.filter(function(r) {
+        return new Date(r.date).getFullYear() === now.getFullYear();
+    }).reduce(function(sum, r) { return sum + r.amount; }, 0);
+    
+    document.getElementById('monthIncomeTotal').textContent = '¥' + monthTotal.toLocaleString();
+    document.getElementById('yearIncomeTotal').textContent = '¥' + yearTotal.toLocaleString();
     document.getElementById('incomeVoucherCount').textContent = DB.incomeRecords.filter(function(r) { return r.voucherNo; }).length;
 }
 function deleteIncomeRecord(index) { DB.incomeRecords.splice(index, 1); saveData(); renderIncomeTable(); updateStats(); }
 
 // ==================== 支出管理 ====================
-function saveExpenseRecord() {
-    var date = document.getElementById('expenseDate').value, catCode = document.getElementById('expenseCategorySelect').value;
-    var cat = DB.expenseCategories.find(function(c) { return c.code === catCode; });
-    var amount = parseFloat(document.getElementById('expenseAmount').value) || 0;
-    var payMethod = document.getElementById('expensePayMethod').value;
-    var summary = document.getElementById('expenseSummary').value || ('支付' + (cat ? cat.name : ''));
-    if (!date || !catCode || amount <= 0) { alert('请填写完整信息'); return; }
-    var record = { date: date, catCode: catCode, catName: cat ? cat.name : '', amount: amount, payMethod: payMethod, summary: summary, voucherNo: '' };
-    if (document.getElementById('autoGenExpenseVoucher').checked) {
-        var voucherNo = '记-' + String(DB.vouchers.length + 1).padStart(3, '0');
-        record.voucherNo = voucherNo;
-        var payAccount = payMethod === 'cash' ? '1001' : '1002', payName = payMethod === 'cash' ? '库存现金' : '银行存款';
-        DB.vouchers.push({ date: date, no: voucherNo, summary: summary, entries: [
-            { account: cat.account, name: cat.name, debit: amount, credit: 0 },
-            { account: payAccount, name: payName, debit: 0, credit: amount }
-        ]});
-    }
-    DB.expenseRecords.push(record); saveData(); renderExpenseTable(); updateStats();
-    alert('✅ 支出已保存' + (record.voucherNo ? '，凭证号：' + record.voucherNo : ''));
-}
-
 function renderExpenseTable() {
     var tbody = document.getElementById('expenseTableBody');
     tbody.innerHTML = DB.expenseRecords.map(function(rec, i) {
@@ -1597,9 +2062,19 @@ function renderExpenseTable() {
         '<td>' + (rec.payMethod === 'cash' ? '现金' : '银行存款') + '</td><td>' + rec.summary + '</td><td>' + (rec.voucherNo || '-') + '</td>' +
         '<td class="no-print"><button class="btn btn-danger" style="width:auto;padding:0.3rem 0.6rem;" onclick="deleteExpenseRecord(' + i + ')">删除</button></td></tr>';
     }).join('');
-    var total = DB.expenseRecords.reduce(function(sum, r) { return sum + r.amount; }, 0);
-    document.getElementById('monthExpenseTotal').textContent = '¥' + total.toLocaleString();
-    document.getElementById('yearExpenseTotal').textContent = '¥' + total.toLocaleString();
+    
+    var now = new Date();
+    var monthRecords = DB.expenseRecords.filter(function(r) {
+        var d = new Date(r.date);
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    });
+    var monthTotal = monthRecords.reduce(function(sum, r) { return sum + r.amount; }, 0);
+    var yearTotal = DB.expenseRecords.filter(function(r) {
+        return new Date(r.date).getFullYear() === now.getFullYear();
+    }).reduce(function(sum, r) { return sum + r.amount; }, 0);
+    
+    document.getElementById('monthExpenseTotal').textContent = '¥' + monthTotal.toLocaleString();
+    document.getElementById('yearExpenseTotal').textContent = '¥' + yearTotal.toLocaleString();
     document.getElementById('expenseVoucherCount').textContent = DB.expenseRecords.filter(function(r) { return r.voucherNo; }).length;
 }
 function deleteExpenseRecord(index) { DB.expenseRecords.splice(index, 1); saveData(); renderExpenseTable(); updateStats(); }
@@ -2229,10 +2704,250 @@ function switchSpecial(btn, panelId) {
     btn.classList.add('active');
     document.querySelectorAll('.special-panel').forEach(function(p) { p.classList.add('hidden'); });
     document.getElementById(panelId).classList.remove('hidden');
+    if (panelId === 'special-meal') renderMealDailyTable();
 }
 
+// ==================== 幼儿伙食每日明细录入（核心升级） ====================
+function getDaysInMonth(year, month) {
+    return new Date(year, month, 0).getDate();
+}
+
+function getWeekday(year, month, day) {
+    var weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    return weekdays[new Date(year, month - 1, day).getDay()];
+}
+
+function isWeekend(year, month, day) {
+    var d = new Date(year, month - 1, day).getDay();
+    return d === 0 || d === 6;
+}
+
+function renderMealDailyTable() {
+    var year = parseInt(document.getElementById('mealDailyYear').value) || 2025;
+    var month = parseInt(document.getElementById('mealDailyMonth').value) || 1;
+    var days = getDaysInMonth(year, month);
+    var tbody = document.getElementById('mealDailyBody');
+    
+    // 确保数据结构存在
+    var key = year + '-' + String(month).padStart(2, '0');
+    if (!DB.mealDaily[key]) {
+        DB.mealDaily[key] = {};
+        for (var d = 1; d <= days; d++) {
+            DB.mealDaily[key][d] = { income: 0, meat: 0, veg: 0, gas: 0, grain: 0, seasoning: 0, other: 0 };
+        }
+    }
+    
+    var html = '';
+    var totalIncome = 0, totalMeat = 0, totalVeg = 0, totalGas = 0, totalGrain = 0, totalSeasoning = 0, totalOther = 0;
+    var filledDays = 0;
+    
+    for (var d = 1; d <= days; d++) {
+        var data = DB.mealDaily[key][d] || { income: 0, meat: 0, veg: 0, gas: 0, grain: 0, seasoning: 0, other: 0 };
+        var dayExpense = data.meat + data.veg + data.gas + data.grain + data.seasoning + data.other;
+        var dayBalance = data.income - dayExpense;
+        var isWknd = isWeekend(year, month, d);
+        
+        totalIncome += data.income;
+        totalMeat += data.meat;
+        totalVeg += data.veg;
+        totalGas += data.gas;
+        totalGrain += data.grain;
+        totalSeasoning += data.seasoning;
+        totalOther += data.other;
+        
+        if (data.income > 0 || dayExpense > 0) filledDays++;
+        
+        html += '<tr class="' + (isWknd ? 'weekend' : '') + '">' +
+            '<td class="day-col">' + d + '</td>' +
+            '<td>' + getWeekday(year, month, d) + '</td>' +
+            '<td><input type="number" class="daily-income" data-day="' + d + '" value="' + (data.income || '') + '" placeholder="0" onchange="calcMealDailyRow(this)"></td>' +
+            '<td><input type="number" class="daily-meat" data-day="' + d + '" value="' + (data.meat || '') + '" placeholder="0" onchange="calcMealDailyRow(this)"></td>' +
+            '<td><input type="number" class="daily-veg" data-day="' + d + '" value="' + (data.veg || '') + '" placeholder="0" onchange="calcMealDailyRow(this)"></td>' +
+            '<td><input type="number" class="daily-gas" data-day="' + d + '" value="' + (data.gas || '') + '" placeholder="0" onchange="calcMealDailyRow(this)"></td>' +
+            '<td><input type="number" class="daily-grain" data-day="' + d + '" value="' + (data.grain || '') + '" placeholder="0" onchange="calcMealDailyRow(this)"></td>' +
+            '<td><input type="number" class="daily-seasoning" data-day="' + d + '" value="' + (data.seasoning || '') + '" placeholder="0" onchange="calcMealDailyRow(this)"></td>' +
+            '<td><input type="number" class="daily-other" data-day="' + d + '" value="' + (data.other || '') + '" placeholder="0" onchange="calcMealDailyRow(this)"></td>' +
+            '<td style="font-weight:600;" class="day-expense">' + (dayExpense > 0 ? dayExpense.toFixed(2) : '') + '</td>' +
+            '<td style="font-weight:600;" class="day-balance ' + (dayBalance >= 0 ? 'balanced' : 'unbalanced') + '">' + (dayBalance !== 0 ? dayBalance.toFixed(2) : '') + '</td>' +
+        '</tr>';
+    }
+    
+    var totalExpense = totalMeat + totalVeg + totalGas + totalGrain + totalSeasoning + totalOther;
+    var totalBalance = totalIncome - totalExpense;
+    
+    html += '<tr class="total-row">' +
+        '<td class="day-col">合计</td>' +
+        '<td>-</td>' +
+        '<td style="font-weight:600;">' + totalIncome.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;">' + totalMeat.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;">' + totalVeg.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;">' + totalGas.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;">' + totalGrain.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;">' + totalSeasoning.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;">' + totalOther.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;">' + totalExpense.toFixed(2) + '</td>' +
+        '<td style="font-weight:600;" class="' + (totalBalance >= 0 ? 'balanced' : 'unbalanced') + '">' + totalBalance.toFixed(2) + '</td>' +
+    '</tr>';
+    
+    tbody.innerHTML = html;
+    
+    // 更新汇总卡片
+    document.getElementById('mealDailyTotalIncome').textContent = '¥' + totalIncome.toLocaleString();
+    document.getElementById('mealDailyTotalExpense').textContent = '¥' + totalExpense.toLocaleString();
+    document.getElementById('mealDailyBalance').textContent = '¥' + totalBalance.toLocaleString();
+    document.getElementById('mealDailyDays').textContent = filledDays + '/' + days;
+}
+
+function calcMealDailyRow(el) {
+    var row = el.closest('tr');
+    var income = parseFloat(row.querySelector('.daily-income').value) || 0;
+    var meat = parseFloat(row.querySelector('.daily-meat').value) || 0;
+    var veg = parseFloat(row.querySelector('.daily-veg').value) || 0;
+    var gas = parseFloat(row.querySelector('.daily-gas').value) || 0;
+    var grain = parseFloat(row.querySelector('.daily-grain').value) || 0;
+    var seasoning = parseFloat(row.querySelector('.daily-seasoning').value) || 0;
+    var other = parseFloat(row.querySelector('.daily-other').value) || 0;
+    
+    var expense = meat + veg + gas + grain + seasoning + other;
+    var balance = income - expense;
+    
+    row.querySelector('.day-expense').textContent = expense > 0 ? expense.toFixed(2) : '';
+    var balanceEl = row.querySelector('.day-balance');
+    balanceEl.textContent = balance !== 0 ? balance.toFixed(2) : '';
+    balanceEl.className = 'day-balance ' + (balance >= 0 ? 'balanced' : 'unbalanced');
+    
+    // 重新计算合计行
+    calcMealDailyTotal();
+}
+
+function calcMealDailyTotal() {
+    var rows = document.querySelectorAll('#mealDailyBody tr:not(.total-row)');
+    var totalIncome = 0, totalMeat = 0, totalVeg = 0, totalGas = 0, totalGrain = 0, totalSeasoning = 0, totalOther = 0;
+    var filledDays = 0;
+    
+    rows.forEach(function(row) {
+        var income = parseFloat(row.querySelector('.daily-income').value) || 0;
+        var meat = parseFloat(row.querySelector('.daily-meat').value) || 0;
+        var veg = parseFloat(row.querySelector('.daily-veg').value) || 0;
+        var gas = parseFloat(row.querySelector('.daily-gas').value) || 0;
+        var grain = parseFloat(row.querySelector('.daily-grain').value) || 0;
+        var seasoning = parseFloat(row.querySelector('.daily-seasoning').value) || 0;
+        var other = parseFloat(row.querySelector('.daily-other').value) || 0;
+        
+        totalIncome += income;
+        totalMeat += meat;
+        totalVeg += veg;
+        totalGas += gas;
+        totalGrain += grain;
+        totalSeasoning += seasoning;
+        totalOther += other;
+        
+        if (income > 0 || (meat + veg + gas + grain + seasoning + other) > 0) filledDays++;
+    });
+    
+    var totalExpense = totalMeat + totalVeg + totalGas + totalGrain + totalSeasoning + totalOther;
+    var totalBalance = totalIncome - totalExpense;
+    
+    // 更新合计行
+    var totalRow = document.querySelector('#mealDailyBody .total-row');
+    if (totalRow) {
+        var tds = totalRow.querySelectorAll('td');
+        tds[2].textContent = totalIncome.toFixed(2);
+        tds[3].textContent = totalMeat.toFixed(2);
+        tds[4].textContent = totalVeg.toFixed(2);
+        tds[5].textContent = totalGas.toFixed(2);
+        tds[6].textContent = totalGrain.toFixed(2);
+        tds[7].textContent = totalSeasoning.toFixed(2);
+        tds[8].textContent = totalOther.toFixed(2);
+        tds[9].textContent = totalExpense.toFixed(2);
+        tds[10].textContent = totalBalance.toFixed(2);
+        tds[10].className = (totalBalance >= 0 ? 'balanced' : 'unbalanced');
+    }
+    
+    // 更新汇总卡片
+    document.getElementById('mealDailyTotalIncome').textContent = '¥' + totalIncome.toLocaleString();
+    document.getElementById('mealDailyTotalExpense').textContent = '¥' + totalExpense.toLocaleString();
+    document.getElementById('mealDailyBalance').textContent = '¥' + totalBalance.toLocaleString();
+    document.getElementById('mealDailyDays').textContent = filledDays + '/' + rows.length;
+}
+
+function saveMealDailyData() {
+    var year = parseInt(document.getElementById('mealDailyYear').value) || 2025;
+    var month = parseInt(document.getElementById('mealDailyMonth').value) || 1;
+    var key = year + '-' + String(month).padStart(2, '0');
+    var days = getDaysInMonth(year, month);
+    
+    if (!DB.mealDaily[key]) DB.mealDaily[key] = {};
+    
+    var monthIncome = 0;
+    var monthExpense = { meat: 0, veg: 0, gas: 0, grain: 0, seasoning: 0, other: 0 };
+    
+    for (var d = 1; d <= days; d++) {
+        var row = document.querySelector('.daily-income[data-day="' + d + '"]');
+        if (!row) continue;
+        var tr = row.closest('tr');
+        
+        var income = parseFloat(tr.querySelector('.daily-income').value) || 0;
+        var meat = parseFloat(tr.querySelector('.daily-meat').value) || 0;
+        var veg = parseFloat(tr.querySelector('.daily-veg').value) || 0;
+        var gas = parseFloat(tr.querySelector('.daily-gas').value) || 0;
+        var grain = parseFloat(tr.querySelector('.daily-grain').value) || 0;
+        var seasoning = parseFloat(tr.querySelector('.daily-seasoning').value) || 0;
+        var other = parseFloat(tr.querySelector('.daily-other').value) || 0;
+        
+        DB.mealDaily[key][d] = { income: income, meat: meat, veg: veg, gas: gas, grain: grain, seasoning: seasoning, other: other };
+        
+        monthIncome += income;
+        monthExpense.meat += meat;
+        monthExpense.veg += veg;
+        monthExpense.gas += gas;
+        monthExpense.grain += grain;
+        monthExpense.seasoning += seasoning;
+        monthExpense.other += other;
+    }
+    
+    // 同步更新旧的月度汇总数据
+    DB.meal[month] = { income: monthIncome, expense: monthExpense };
+    
+    saveData();
+    renderMealReport();
+    alert('✅ ' + year + '年' + month + '月幼儿伙食每日数据已保存');
+}
+
+function fillMealDailyDefault() {
+    var year = parseInt(document.getElementById('mealDailyYear').value) || 2025;
+    var month = parseInt(document.getElementById('mealDailyMonth').value) || 1;
+    var days = getDaysInMonth(year, month);
+    
+    // 默认数据：工作日有收入，周末无收入
+    for (var d = 1; d <= days; d++) {
+        var row = document.querySelector('.daily-income[data-day="' + d + '"]');
+        if (!row) continue;
+        var tr = row.closest('tr');
+        
+        if (!isWeekend(year, month, d)) {
+            if (!tr.querySelector('.daily-income').value) tr.querySelector('.daily-income').value = 500;
+            if (!tr.querySelector('.daily-meat').value) tr.querySelector('.daily-meat').value = 150;
+            if (!tr.querySelector('.daily-veg').value) tr.querySelector('.daily-veg').value = 80;
+            if (!tr.querySelector('.daily-gas').value) tr.querySelector('.daily-gas').value = 20;
+            if (!tr.querySelector('.daily-grain').value) tr.querySelector('.daily-grain').value = 60;
+            if (!tr.querySelector('.daily-seasoning').value) tr.querySelector('.daily-seasoning').value = 15;
+            if (!tr.querySelector('.daily-other').value) tr.querySelector('.daily-other').value = 10;
+        }
+    }
+    
+    // 重新计算所有行
+    document.querySelectorAll('#mealDailyBody .daily-income').forEach(function(input) {
+        calcMealDailyRow(input);
+    });
+    
+    alert('✅ 已填充默认数据（周末已跳过）');
+}
+
+// 兼容旧的保存函数
 function saveMealData() {
-    var month = document.getElementById('mealMonth').value, income = parseFloat(document.getElementById('mealIncome').value) || 0;
+    var month = document.getElementById('mealMonth').value;
+    var income = parseFloat(document.getElementById('mealIncome').value) || 0;
     var expense = {}; 
     document.querySelectorAll('.meal-expense').forEach(function(input) { expense[input.dataset.cat] = parseFloat(input.value) || 0; });
     DB.meal[month] = { income: income, expense: expense }; 
@@ -2245,6 +2960,15 @@ function calcMealBalance() {
     var balance = data.income - totalExpense;
     alert('本月收支结余: ¥' + balance.toLocaleString() + '\n收入: ¥' + data.income.toLocaleString() + '\n支出: ¥' + totalExpense.toLocaleString());
 }
+function loadMealData() {
+    var month = document.getElementById('mealMonth').value;
+    var data = DB.meal[month] || { income: 0, expense: { meat: 0, veg: 0, gas: 0, grain: 0, seasoning: 0, other: 0 } };
+    document.getElementById('mealIncome').value = data.income || 0;
+    document.querySelectorAll('.meal-expense').forEach(function(input) {
+        input.value = data.expense[input.dataset.cat] || 0;
+    });
+}
+
 function renderMealReport() {
     var tbody = document.getElementById('mealReportBody');
     var totalIncome = 0, totalExpense = 0, totalMeat = 0, totalVeg = 0, totalGas = 0, totalGrain = 0, totalSeasoning = 0, totalOther = 0;
@@ -2426,7 +3150,8 @@ function saveData() {
         accounts: DB.accounts, incomeItems: DB.incomeItems, expenseCategories: DB.expenseCategories,
         incomeRecords: DB.incomeRecords, expenseRecords: DB.expenseRecords, vouchers: DB.vouchers,
         openingBalance: DB.openingBalance, auditAdjustments: DB.auditAdjustments,
-        meal: DB.meal, teacher: DB.teacher, bus: DB.bus, dorm: DB.dorm, supplies: DB.supplies, fund: DB.fund
+        meal: DB.meal, teacher: DB.teacher, bus: DB.bus, dorm: DB.dorm, supplies: DB.supplies, fund: DB.fund,
+        mealDaily: DB.mealDaily
     }));
 }
 
@@ -2448,6 +3173,7 @@ function loadAllData() {
         if (data.dorm) DB.dorm = data.dorm; 
         if (data.supplies) DB.supplies = data.supplies; 
         if (data.fund) DB.fund = data.fund;
+        if (data.mealDaily) DB.mealDaily = data.mealDaily;
         if (data.basic) { 
             document.getElementById('unitName').value = data.basic.unitName || ''; 
             document.getElementById('unitLeader').value = data.basic.unitLeader || ''; 
